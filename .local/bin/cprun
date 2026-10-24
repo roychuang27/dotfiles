@@ -11,12 +11,12 @@ args=(
     -std=c++23
     -DLOCAL
     -fsanitize=address,undefined,leak
-    # -fsanitize=pointer-compare,pointer-subtract
-    # -fsanitize=bounds-strict
-    # -fsanitize=float-divide-by-zero,float-cast-overflow
-    # -fsanitize=nonnull-attribute,returns-nonnull-attribute
-    # -fsanitize=bool,enum,vptr
-    # -fsanitize=pointer-overflow,builtin
+    -fsanitize=pointer-compare,pointer-subtract
+    -fsanitize=bounds-strict
+    -fsanitize=float-divide-by-zero,float-cast-overflow
+    -fsanitize=nonnull-attribute,returns-nonnull-attribute
+    -fsanitize=bool,enum,vptr
+    -fsanitize=pointer-overflow,builtin
     -fno-omit-frame-pointer
     -Wall -Wextra -Wshadow
     -fmax-errors=1
@@ -24,6 +24,7 @@ args=(
     -g
     -D_GLIBCXX_DEBUG
     -D_GLIBCXX_ASSERTIONS
+    -I"${HOME}/Projects/algo/templates"
 )
 
 inputs=()

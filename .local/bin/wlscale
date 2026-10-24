@@ -1,0 +1,31 @@
+#!/bin/sh
+
+# Pick a (possibly custom) scale factor and apply it to a monitor via wlr-randr.
+
+# All connected/enabled outputs; take the first one.
+output=$(wlr-randr 2>/dev/null | awk 'NF && /^[^\t ]/ { print $1; exit }')
+[ -n "$output" ] || {
+    notify-send -u critical "wlscale" "no wayland output found" 2>/dev/null
+    exit 1
+}
+
+presets="1.0
+1.25
+1.5
+1.75
+2.0"
+
+selected=$(printf '%s\n' "$presets" | fuzzel -d -l 5 --anchor=top --width=50 --prompt="scale: ")
+[ -n "$selected" ] || exit 0
+
+# Guard: must be a plain float and within [1.0, 2.0].
+if ! printf '%s\n' "$selected" | awk '
+    !/^[0-9]+(\.[0-9]+)?$/ { exit 1 }
+    { if ($1+0 < 1.0 || $1+0 > 2.0) exit 1 }
+' ; then
+    notify-send -u critical -a wlscale "wlscale" "'$selected' is not a valid scale (1.0-2.0 float needed)" 2>/dev/null
+    exit 1
+fi
+
+wlr-randr --output "$output" --scale "$selected" &&
+    notify-send -a wlscale "wlscale" "$output scale set to $selected" 2>/dev/null

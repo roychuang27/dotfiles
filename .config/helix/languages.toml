@@ -1,0 +1,11 @@
+[language-server.hx-lsp]
+command = "hx-lsp"
+
+[[language]]
+name = "cpp"
+indent = { tab-width = 8, unit = "        " }
+language-servers = [
+  "clangd",
+  "hx-lsp"
+]
+

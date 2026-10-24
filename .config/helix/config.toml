@@ -11,6 +11,7 @@ line-number = "absolute"
 mouse = true
 color-modes = true
 trim-trailing-whitespace = true
+bufferline = "always"
 
 [editor.cursor-shape]
 insert = "bar"

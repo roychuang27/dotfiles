@@ -1,4 +1,5 @@
-let carapace_completer = {|spans|
+let carapace_completer = {|place|
+    let spans = $place.command
     let result = (
         do {
             CARAPACE_LENIENT=1 carapace $spans.0 nushell ...$spans
