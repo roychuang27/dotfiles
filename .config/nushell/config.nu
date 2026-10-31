@@ -126,6 +126,16 @@ def --env y [...args] {
         ^rm -f $tmp
 }
 
+def batch_change_extension [
+    from_ext: string  # Original extension to match (e.g., "txt")
+    to_ext: string    # Target extension to convert to (e.g., "md")
+] {
+    ls $"*.($from_ext)" | each { |f|
+        let new_name = ($f.name | path parse | update extension $to_ext | path join)
+        mv $f.name $new_name
+    }
+}
+
 # if "TMUX" not-in $env {
 #     ^tmux
 #     exit
