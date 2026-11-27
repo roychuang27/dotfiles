@@ -2,29 +2,68 @@
 .bash_profile
 .vimrc
 .tmux.conf
+.gitconfig
+.gdbinit
 .config/mimeapps.list
 .config/fish/config.fish
 .config/fontconfig/fonts.conf
 # .config/hypr/hyprland.lua
 .config/kitty/kitty.conf
 .config/kitty/current-theme.conf
+.config/nushell/env.nu
 .config/nushell/config.nu
+.local/share/scripts/starship.nu
+.local/share/scripts/zoxide.nu
 # .config/nvim/init.lua
 # .config/nvim/lua/
 # .config/nvim/snippets/
+.gtkrc-2.0
+.config/gtk-3.0/settings.ini
+.config/gtk-4.0/settings.ini
+.config/nwg-look/config
+.config/xsettingsd/xsettingsd.conf
+.config/qt5ct/qt5ct.conf
+.config/qt5ct/colors/noctalia.conf
 .config/qt6ct/qt6ct.conf
+.config/qt6ct/colors/noctalia.conf
+.config/kdeglobals
+.config/environment.d/90-gtk-qt.conf
+.config/noctalia/templates.toml
+.config/noctalia/templates/qtct.conf
+.local/share/icons/default/index.theme
+.local/share/flatpak/overrides/global
 .local/state/noctalia/settings.toml
 # .config/niri/config.kdl
+# .config/niri/config.kdl.local
 .config/mango/config.conf
-.local/bin/
+.local/bin/cf
+.local/bin/cpdbg
+.local/bin/cprun
+.local/bin/fuzzel-wrapper
+# .local/bin/sync-gtk-qt
+.local/bin/tmux-cleanup
+.local/bin/wlscale
+# .local/bin/fetch  (ELF binary excluded)
 # .config/BraveSoftware/Brave-Browser/Default/Preferences
 .config/starship.toml
-.local/share/applications/
+.local/share/applications/Helix.desktop
+.local/share/applications/com-maxrave-simpmusic-MainKt.desktop
+.local/share/applications/com.spotify.Client.desktop
+.local/share/applications/imv.desktop
+.local/share/applications/mpv.desktop
+.local/share/applications/okularApplication_pdf.desktop
+.local/share/applications/org.kde.gwenview.desktop
+.local/share/applications/org.rncbc.qpwgraph.desktop
+.local/share/applications/yazi.desktop
+# Excluded generated caches: intent.cache, mimeinfo.cache
 .config/foot/
 .zshrc
 .config/helix/
 .config/fuzzel/fuzzel.ini
 .config/xdg-desktop-portal/portals.conf
+.config/zellij/config.kdl
+.config/yazi/yazi.toml
+.config/mpv.conf
 # Secret assets
 Pictures/Wallpapers/ハローセカイ_145215368.jpg
 Pictures/Wallpapers/wall_anime2_2K.png

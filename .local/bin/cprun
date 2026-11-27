@@ -9,7 +9,7 @@ trap 'rm -f "$exe"' EXIT
 
 args=(
     -std=c++23
-    -DLOCAL
+    -DSHELTER
     -fsanitize=address,undefined,leak
     -fsanitize=pointer-compare,pointer-subtract
     -fsanitize=bounds-strict

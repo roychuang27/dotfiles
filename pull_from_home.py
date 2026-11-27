@@ -26,6 +26,9 @@ def watch_paths() -> list[str]:
 
 def sync_file(src: Path, dst: Path) -> bool:
     """Copy a single file from $HOME into the repo if the two differ."""
+    if src.is_symlink():
+        print(f"  SKIP   {src}  (symlink)")
+        return False
     if not src.is_file():
         return False
     if dst.is_file() and filecmp.cmp(src, dst, shallow=False):
@@ -42,12 +45,17 @@ def sync_file(src: Path, dst: Path) -> bool:
 
 def sync_dir(src: Path, dst: Path) -> bool:
     """Recursively sync a watched directory (including hidden entries)."""
+    if src.is_symlink():
+        print(f"  SKIP   {src}  (symlink)")
+        return False
     if not src.is_dir():
         return False
 
-    dst.mkdir(parents=True, exist_ok=True)
     copied = False
-    for entry in src.iterdir():
+    for entry in sorted(src.iterdir()):
+        if entry.is_symlink():
+            print(f"  SKIP   {entry}  (symlink)")
+            continue
         if entry.is_dir():
             if sync_dir(entry, dst / entry.name):
                 copied = True
@@ -61,6 +69,9 @@ def main() -> None:
     any_copied = False
     for rel in watch_paths():
         src, dst = HOME / rel, DIR / rel
+        if src.is_symlink():
+            print(f"  SKIP   {src}  (symlink)")
+            continue
         if not src.exists():
             print(f"  SKIP   {src}  (not found)")
             continue

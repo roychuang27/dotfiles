@@ -1,0 +1,10 @@
+[opener]
+play = [
+        { run = "mpv --force-window %s", orphan = true, for = "unix" },
+]
+edit = [
+        { run = "$EDITOR %s", block = true, for = "unix" },
+]
+open = [
+        { run = "xdg-open %s1", desc = "Open" },
+]

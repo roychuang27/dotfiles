@@ -91,6 +91,8 @@ audio/aac=mpv.desktop
 application/mxf=mpv.desktop
 inode/directory=yazi.desktop
 x-scheme-handler/antigravity=antigravity.desktop
+x-scheme-handler/simpmusic=com-maxrave-simpmusic-MainKt.desktop
+x-scheme-handler/wordbyword=com-maxrave-simpmusic-MainKt.desktop
 
 [Added Associations]
 x-scheme-handler/antigravity=antigravity.desktop;

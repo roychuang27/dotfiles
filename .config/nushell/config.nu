@@ -58,17 +58,6 @@ $env.config = ($env.config | merge deep {
         }
 })
 
-$env.EDITOR = "helix"
-$env.CUDA_DIR = "/opt/cuda/"
-
-$env.CC = "/usr/bin/clang"
-$env.CXX = "/usr/bin/clang++"
-
-$env.PROMPT_INDICATOR_VI_INSERT = ""
-$env.PROMPT_INDICATOR_VI_NORMAL = ""
-
-$env.CARAPACE_BRIDGES = 'zsh,fish,bash'
-
 $env.config.highlight_resolved_externals = true
 $env.config.color_config.shape_internalcall = "cyan_bold"
 $env.config.color_config.shape_external_resolved = "green_bold"
@@ -80,20 +69,13 @@ $env.config.color_config.shape_garbage = {
     attr: "b"
 }
 
-use std/util "path add"
-path add $"($env.HOME)/.local/bin"
-path add $"($env.HOME)/.opencode/bin"
-path add "/opt/android-sdk/platform-tools"
-path add $"($env.HOME)/.cargo/bin"
-path add $"($env.HOME)/go/"
-path add $"($env.HOME)/go/bin/"
-
 alias vide = neovide
 alias ll = ls -la
 alias rm = rm -i
 alias zed = zeditor
 alias hx = helix
 alias cocom = cocom -d
+alias ff = fastfetch --logo `~/Pictures/(∠・ω_ )⌒☆_141349463.png` --logo-width 30 --key-type icon --separator ' '
 
 def neovide [] {
     ^neovide --fork

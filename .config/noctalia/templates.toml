@@ -1,0 +1,6 @@
+[theme.templates.user.qt_fixed]
+input_path = "$XDG_CONFIG_HOME/noctalia/templates/qtct.conf"
+output_path = [
+  "$XDG_CONFIG_HOME/qt5ct/colors/noctalia.conf",
+  "$XDG_CONFIG_HOME/qt6ct/colors/noctalia.conf",
+]

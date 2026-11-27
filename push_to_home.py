@@ -68,8 +68,7 @@ def deploy_dir(src: Path, dst: Path) -> None:
     if not src.is_dir():
         return
 
-    dst.mkdir(parents=True, exist_ok=True)
-    for entry in src.iterdir():
+    for entry in sorted(src.iterdir()):
         if entry.is_dir():
             deploy_dir(entry, dst / entry.name)
         else:

@@ -1,5 +1,9 @@
-#! /usr/bin/env sh
+#!/usr/bin/env sh
 
-export PATH="$HOME/.local/bin:$PATH"
+if nu_path=$(nu --no-history -l -c 'print ($env.PATH | str join (char esep))' </dev/null 2>/dev/null) && [ -n "$nu_path" ]; then
+    export PATH="$nu_path"
+else
+    export PATH="$HOME/.local/bin:$PATH"
+fi
 
-fuzzel --list-executables-in-path
+exec fuzzel --list-executables-in-path "$@"

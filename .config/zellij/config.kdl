@@ -266,7 +266,7 @@ keybinds clear-defaults=true {
 plugins {
     about location="zellij:about"
     compact-bar location="zellij:compact-bar" {
-            tooltip "Ctrl w"
+            tooltip ""
     }
     configuration location="zellij:configuration"
     filepicker location="zellij:strider" {
@@ -278,7 +278,7 @@ plugins {
     strider location="zellij:strider"
     tab-bar location="zellij:tab-bar"
     welcome-screen location="zellij:session-manager" {
-        welcome_screen false
+        welcome_screen true
     }
     smart-tabs location="https://github.com/YesYouKenSpace/zellij-smart-tabs/releases/download/v0.2.4/zellij-smart-tabs.wasm" {
         // where config for the plugin should go
@@ -289,6 +289,7 @@ plugins {
 // eg. "file:/path/to/my-plugin.wasm"
 // eg. "https://example.com/my-plugin.wasm"
 load_plugins {
+    welcome-screen
     zellij:link
     smart-tabs
 }
@@ -344,6 +345,7 @@ default_shell "/usr/bin/nu"
 // 
 
 default_layout "compact"
+// default_layout "welcome"
  
 // The folder in which Zellij will look for layouts
 // (Requires restart)

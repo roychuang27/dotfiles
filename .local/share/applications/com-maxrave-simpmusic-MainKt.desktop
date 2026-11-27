@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=SimpMusic
+Comment=SimpMusic v2.7.0 - FOSS YouTube Music Client
+Exec=/opt/simpmusic-bin/simpmusic-bin.AppImage %u
+Icon=simpmusic
+Terminal=false
+Categories=Audio;AudioVideo;
+StartupWMClass=SimpMusic
+MimeType=x-scheme-handler/simpmusic;x-scheme-handler/wordbyword;
