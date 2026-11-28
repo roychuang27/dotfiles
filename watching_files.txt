@@ -40,7 +40,6 @@
 .local/bin/cpdbg
 .local/bin/cprun
 .local/bin/fuzzel-wrapper
-# .local/bin/sync-gtk-qt
 .local/bin/tmux-cleanup
 .local/bin/wlscale
 # .local/bin/fetch  (ELF binary excluded)
@@ -64,6 +63,8 @@
 .config/zellij/config.kdl
 .config/yazi/yazi.toml
 .config/mpv.conf
+.config/goldendict/config
+.config/goldendict/styles/
 # Secret assets
 Pictures/Wallpapers/ハローセカイ_145215368.jpg
 Pictures/Wallpapers/wall_anime2_2K.png
