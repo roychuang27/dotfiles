@@ -25,10 +25,10 @@ font_family = "Noto Sans CJK TC"
 margin_ends = 0
 padding = 20
 radius = 0
-scale = 0.9000000059604645
+scale = 1.2000000104308128
 shadow = false
 start = [ "btn", "workspaces", "active_window" ]
-thickness = 20
+thickness = 27
 widget_spacing = 4
 
 [brightness]
@@ -156,11 +156,11 @@ widget_order = [
     [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
     box_height = 196.0
     box_width = 720.0
-    cx = 640.0001220703125
-    cy = 601.0001220703125
+    cx = 960.000244140625
+    cy = 901.5001831054688
     output = "eDP-1"
-    placement_height = 720.0
-    placement_width = 1280.0
+    placement_height = 1080.0
+    placement_width = 1920.0
     rotation = 0.0
     type = "login_box"
 
