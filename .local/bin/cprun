@@ -1,78 +1,92 @@
-#!/bin/bash
+#!/usr/bin/env nu
 
-export ASAN_OPTIONS=detect_invalid_pointer_pairs=2
+def parse-args [defaults: list<string>, rest: list<string>]: nothing -> record<args: list<string>, inputs: list<string>> {
+    mut args = $defaults
+    mut inputs = []
 
-file="$1"
-exe=$(mktemp)
+    for arg in $rest {
+        if ($arg | str starts-with "-std=") {
+            $args = ($args | each {|a| if ($a | str starts-with "-std=") { $arg } else { $a } })
+        } else if ($arg | str starts-with "-D") {
+            let name = ($arg | str substring 2.. | split row "=" | first)
+            let prefix_eq = $"-D($name)="
+            let exact = $"-D($name)"
+            mut replaced = false
+            mut next_args = []
+            for a in $args {
+                if (not $replaced) and ($a == $exact or ($a | str starts-with $prefix_eq)) {
+                    $next_args = ($next_args | append $arg)
+                    $replaced = true
+                } else {
+                    $next_args = ($next_args | append $a)
+                }
+            }
+            if not $replaced {
+                $next_args = ($next_args | append $arg)
+            }
+            $args = $next_args
+        } else if ($arg | str starts-with "-") {
+            $args = ($args | append $arg)
+        } else {
+            $inputs = ($inputs | append $arg)
+        }
+    }
 
-trap 'rm -f "$exe"' EXIT
+    { args: $args, inputs: $inputs }
+}
 
-args=(
-    -std=c++23
-    -DSHELTER
-    -fsanitize=address,undefined,leak
-    -fsanitize=pointer-compare,pointer-subtract
-    -fsanitize=bounds-strict
-    -fsanitize=float-divide-by-zero,float-cast-overflow
-    -fsanitize=nonnull-attribute,returns-nonnull-attribute
-    -fsanitize=bool,enum,vptr
-    -fsanitize=pointer-overflow,builtin
-    -fno-omit-frame-pointer
-    -Wall -Wextra -Wshadow
-    -fmax-errors=1
-    -O0
-    -g
-    -D_GLIBCXX_DEBUG
-    -D_GLIBCXX_ASSERTIONS
-    -I"${HOME}/Projects/algo/templates"
-)
+def --wrapped main [file: string, ...rest: string] {
+    let defaults = [
+        "-std=c++23"
+        "-DSHELTER"
+        "-fsanitize=address,undefined,leak"
+        "-fsanitize=pointer-compare,pointer-subtract"
+        "-fsanitize=bounds-strict"
+        "-fsanitize=float-divide-by-zero,float-cast-overflow"
+        "-fsanitize=nonnull-attribute,returns-nonnull-attribute"
+        "-fsanitize=bool,enum,vptr"
+        "-fsanitize=pointer-overflow,builtin"
+        "-fno-omit-frame-pointer"
+        "-Wall"
+        "-Wextra"
+        "-Wshadow"
+        "-fmax-errors=1"
+        "-O0"
+        "-g"
+        "-D_GLIBCXX_DEBUG"
+        "-D_GLIBCXX_ASSERTIONS"
+        $"-I($env.HOME | path join 'Projects/algo/templates')"
+    ]
 
-inputs=()
+    let parsed = (parse-args $defaults $rest)
+    let exe = (^mktemp | str trim)
 
-for arg in "${@:2}"; do
-    case "$arg" in
-        -std=*)
-            # Replace default -std
-            for i in "${!args[@]}"; do
-                [[ "${args[i]}" == -std=* ]] && args[i]="$arg"
-            done
-            ;;
-        -D*)
-            # Replace -DLOCAL if the same definition is customized
-            name="${arg#-D}"
-            name="${name%%=*}"
+    try {
+        let start = (date now)
+        ^g++ ...$parsed.args $file -o $exe
+        let rc = $env.LAST_EXIT_CODE
+        if $rc != 0 {
+            rm -f $exe
+            exit $rc
+        }
+        let elapsed = (((date now) - $start) / 1sec | into string -d 6)
+        print $"Compilation took ($elapsed) seconds"
 
-            replaced=false
-            for i in "${!args[@]}"; do
-                if [[ "${args[i]}" == -D"$name" || "${args[i]}" == -D"$name="* ]]; then
-                    args[i]="$arg"
-                    replaced=true
-                    break
-                fi
-            done
+        with-env { ASAN_OPTIONS: "detect_invalid_pointer_pairs=2" } {
+            if ($parsed.inputs | is-empty) {
+                ^$exe
+            } else {
+                for input in $parsed.inputs {
+                    print $"\n(ansi blue_bold)===== ($input) =====(ansi reset)"
+                    open --raw $input | ^$exe
+                    print ""
+                }
+            }
+        }
+    } catch {|err|
+        rm -f $exe
+        error make $err
+    }
 
-            $replaced || args+=("$arg")
-            ;;
-        -*)
-            args+=("$arg")
-            ;;
-        *)
-            inputs+=("$arg")
-            ;;
-    esac
-done
-
-start=${EPOCHREALTIME/./}
-g++ "${args[@]}" "$file" -o "$exe" || exit 1
-end=${EPOCHREALTIME/./}
-printf 'Compilation took %.6f seconds\n' "$((end - start))e-6"
-
-if ((${#inputs[@]} == 0)); then
-    "$exe"
-else
-    for input in "${inputs[@]}"; do
-        printf '\n\033[1;34m===== %s =====\033[0m\n' "$input"
-        "$exe" < "$input"
-        echo
-    done
-fi
+    rm -f $exe
+}

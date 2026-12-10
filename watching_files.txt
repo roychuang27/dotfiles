@@ -52,12 +52,9 @@
 .local/share/icons/default/index.theme
 
 # User scripts (~/.local/bin/; ELF binary `fetch` excluded)
-.local/bin/cf
 .local/bin/cpdbg
 .local/bin/cprun
 .local/bin/fuzzel-wrapper
-.local/bin/tmux-cleanup
-.local/bin/wlscale
 
 # Desktop entries (generated caches `intent.cache`, `mimeinfo.cache` excluded)
 .local/share/applications/Helix.desktop
@@ -94,6 +91,7 @@
 
 # Local utilities (node_modules/, .venv/, __pycache__/, build/, dist/, coverage/, .git/, and Vibe/bin/ symlinks excluded)
 Vibe/bin/clip_drop
+Vibe/bin/command-palette
 Vibe/bin/document_scanner
 Vibe/fake-resize.sh
 Vibe/qr_popup.py
@@ -106,6 +104,7 @@ Vibe/clip_drop/frontend/pnpm-workspace.yaml
 Vibe/clip_drop/frontend/tsconfig.json
 Vibe/clip_drop/frontend/vite.config.ts
 Vibe/clip_drop/frontend/src/
+Vibe/command-palette/
 Vibe/document_scanner/cli.py
 Vibe/document_scanner/server.py
 Vibe/document_scanner/pyproject.toml

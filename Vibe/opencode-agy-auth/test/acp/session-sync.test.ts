@@ -383,6 +383,48 @@ describe("decideSync", () => {
     });
   });
 
+  it("folds OpenCode injected Instructions from: user messages into the last tool result instead of deferring", () => {
+    const hist = [user("a")];
+    const instr1 = "Instructions from: /repo/AGENTS.md\n# Rules";
+    const instr2 = "Instructions from: /repo/sub/AGENTS.md\n# Sub rules";
+
+    const onlyInjected = decideSync(
+      rec(hist),
+      [...hist, toolMsg("c1", "read", { type: "text", value: "file contents" }), user(instr1), user(instr2)],
+      "fp",
+    );
+    expect(onlyInjected).toEqual({
+      kind: "continue",
+      toolResults: [
+        { toolCallId: "c1", outcome: { text: `file contents\n\n${instr1}\n\n${instr2}`, isError: false } },
+      ],
+      blocks: [],
+    });
+
+    const mixed = decideSync(
+      rec(hist),
+      [
+        ...hist,
+        toolMsg("c1", "read", { type: "text", value: "" }),
+        user(instr1),
+        user("real user steer"),
+      ],
+      "fp",
+    );
+    expect(mixed).toEqual({
+      kind: "continue",
+      toolResults: [{ toolCallId: "c1", outcome: { text: instr1, isError: false } }],
+      blocks: [{ type: "text", text: "real user steer" }],
+    });
+
+    const standalone = decideSync(rec(hist), [...hist, asst("done"), user(instr1)], "fp");
+    expect(standalone).toEqual({
+      kind: "continue",
+      toolResults: [],
+      blocks: [{ type: "text", text: instr1 }],
+    });
+  });
+
   it("non-steering user and tool mixes still yield catch-up", () => {
     const hist = [user("a")];
     const userThenTool = decideSync(

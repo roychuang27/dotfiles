@@ -478,6 +478,12 @@ function toolResultsOf(msgs: LanguageModelV3Message[]) {
   return results;
 }
 
+const INJECTED_INSTRUCTION_RE = /^\s*Instructions from:\s+\S+/;
+
+function isInjectedInstructionBlock(b: AcpContentBlock): b is { type: "text"; text: string } {
+  return b.type === "text" && INJECTED_INSTRUCTION_RE.test(b.text);
+}
+
 export function decideSync(
   record: SessionRecord | undefined,
   prompt: LanguageModelV3Prompt,
@@ -511,14 +517,30 @@ export function decideSync(
   while (toolEnd < tail.length && tail[toolEnd]!.role === "tool") toolEnd++;
   if (toolEnd > 0) {
     const rest = tail.slice(toolEnd);
+    const toolResults = toolResultsOf(tail.slice(0, toolEnd));
     if (rest.length === 0) {
-      return { kind: "continue", blocks: [], toolResults: toolResultsOf(tail) };
+      return { kind: "continue", blocks: [], toolResults };
     }
     if (rest.every((m) => m.role === "user")) {
+      const blocks = rest.flatMap(userBlocks);
+      const injected: string[] = [];
+      const userOnly: AcpContentBlock[] = [];
+      for (const b of blocks) {
+        if (isInjectedInstructionBlock(b)) injected.push(b.text);
+        else userOnly.push(b);
+      }
+      if (injected.length > 0 && toolResults.length > 0) {
+        const last = toolResults[toolResults.length - 1]!;
+        const suffix = injected.join("\n\n");
+        last.outcome = {
+          ...last.outcome,
+          text: last.outcome.text ? `${last.outcome.text}\n\n${suffix}` : suffix,
+        };
+      }
       return {
         kind: "continue",
-        blocks: rest.flatMap(userBlocks),
-        toolResults: toolResultsOf(tail.slice(0, toolEnd)),
+        blocks: userOnly,
+        toolResults,
       };
     }
   }

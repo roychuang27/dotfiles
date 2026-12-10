@@ -68,6 +68,20 @@ Under isolated `gemini-home/.gemini` (where `opencode-bridge_bridge` is the only
 
 ---
 
+## Patch 5: Fold mid-turn OpenCode `Instructions from:` injections into tool results instead of firing a stray follow-up turn
+
+### Symptom
+Whenever `read` touched a directory containing an `AGENTS.md`, OpenCode appended a synthetic `user`-role message (`Instructions from: <path>/AGENTS.md ...`) right after the `tool` result. Once the assistant finished answering and the open `agy` turn settled, `opencode-agy-auth` immediately fired a second unprompted `session/prompt` turn containing only those `AGENTS.md` blocks.
+
+### Root Cause
+In `src/acp/session-sync.ts`, `decideSync()` treated `[tool(...), user("Instructions from: ...")]` identically to mid-turn user steering input, returning the injected instruction text in `blocks`. Because `agy` keeps one `session/prompt` open across MCP tool calls, `step()` in `src/acp/language-model.ts` deferred `pendingBlocks` via `live.deferBlocks()` until the turn settled, then flushed them via `live.startTurn()`.
+
+### Fix
+- `src/acp/session-sync.ts`: In `decideSync()`, detect text blocks matching `/^\s*Instructions from:\s+\S+/` in trailing `user` messages following `tool` messages, append them to the last tool result's `outcome.text` (so the model sees the directory instructions immediately within the same turn), and keep only genuine user steering blocks in `blocks`.
+- `test/acp/session-sync.test.ts`: Add unit tests covering injected-only, mixed injected + real user steer, and standalone user messages.
+
+---
+
 ## Re-applying & Verifying (Nushell)
 
 ```nu
@@ -718,4 +732,108 @@ index 7d13f28..44322c2 100644
      expect(h.deps.pool.get(SIDE_POOL_KEY)?.bridge).toBeUndefined();
      expect(h.recv("session/fork")[0].message.params).toEqual({
        sessionId: "s-primary",
+diff --git a/src/acp/session-sync.ts b/src/acp/session-sync.ts
+index c894559..7de2668 100644
+--- a/src/acp/session-sync.ts
++++ b/src/acp/session-sync.ts
+@@ -478,6 +478,12 @@ function toolResultsOf(msgs: LanguageModelV3Message[]) {
+   return results;
+ }
+ 
++const INJECTED_INSTRUCTION_RE = /^\s*Instructions from:\s+\S+/;
++
++function isInjectedInstructionBlock(b: AcpContentBlock): b is { type: "text"; text: string } {
++  return b.type === "text" && INJECTED_INSTRUCTION_RE.test(b.text);
++}
++
+ export function decideSync(
+   record: SessionRecord | undefined,
+   prompt: LanguageModelV3Prompt,
+@@ -511,14 +517,30 @@ export function decideSync(
+   while (toolEnd < tail.length && tail[toolEnd]!.role === "tool") toolEnd++;
+   if (toolEnd > 0) {
+     const rest = tail.slice(toolEnd);
++    const toolResults = toolResultsOf(tail.slice(0, toolEnd));
+     if (rest.length === 0) {
+-      return { kind: "continue", blocks: [], toolResults: toolResultsOf(tail) };
++      return { kind: "continue", blocks: [], toolResults };
+     }
+     if (rest.every((m) => m.role === "user")) {
++      const blocks = rest.flatMap(userBlocks);
++      const injected: string[] = [];
++      const userOnly: AcpContentBlock[] = [];
++      for (const b of blocks) {
++        if (isInjectedInstructionBlock(b)) injected.push(b.text);
++        else userOnly.push(b);
++      }
++      if (injected.length > 0 && toolResults.length > 0) {
++        const last = toolResults[toolResults.length - 1]!;
++        const suffix = injected.join("\n\n");
++        last.outcome = {
++          ...last.outcome,
++          text: last.outcome.text ? `${last.outcome.text}\n\n${suffix}` : suffix,
++        };
++      }
+       return {
+         kind: "continue",
+-        blocks: rest.flatMap(userBlocks),
+-        toolResults: toolResultsOf(tail.slice(0, toolEnd)),
++        blocks: userOnly,
++        toolResults,
+       };
+     }
+   }
+diff --git a/test/acp/session-sync.test.ts b/test/acp/session-sync.test.ts
+index 22926ef..d234730 100644
+--- a/test/acp/session-sync.test.ts
++++ b/test/acp/session-sync.test.ts
+@@ -383,6 +383,48 @@ describe("decideSync", () => {
+     });
+   });
+ 
++  it("folds OpenCode injected Instructions from: user messages into the last tool result instead of deferring", () => {
++    const hist = [user("a")];
++    const instr1 = "Instructions from: /repo/AGENTS.md\n# Rules";
++    const instr2 = "Instructions from: /repo/sub/AGENTS.md\n# Sub rules";
++
++    const onlyInjected = decideSync(
++      rec(hist),
++      [...hist, toolMsg("c1", "read", { type: "text", value: "file contents" }), user(instr1), user(instr2)],
++      "fp",
++    );
++    expect(onlyInjected).toEqual({
++      kind: "continue",
++      toolResults: [
++        { toolCallId: "c1", outcome: { text: `file contents\n\n${instr1}\n\n${instr2}`, isError: false } },
++      ],
++      blocks: [],
++    });
++
++    const mixed = decideSync(
++      rec(hist),
++      [
++        ...hist,
++        toolMsg("c1", "read", { type: "text", value: "" }),
++        user(instr1),
++        user("real user steer"),
++      ],
++      "fp",
++    );
++    expect(mixed).toEqual({
++      kind: "continue",
++      toolResults: [{ toolCallId: "c1", outcome: { text: instr1, isError: false } }],
++      blocks: [{ type: "text", text: "real user steer" }],
++    });
++
++    const standalone = decideSync(rec(hist), [...hist, asst("done"), user(instr1)], "fp");
++    expect(standalone).toEqual({
++      kind: "continue",
++      toolResults: [],
++      blocks: [{ type: "text", text: instr1 }],
++    });
++  });
++
+   it("non-steering user and tool mixes still yield catch-up", () => {
+     const hist = [user("a")];
+     const userThenTool = decideSync(
 ```

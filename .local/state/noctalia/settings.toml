@@ -31,7 +31,7 @@ padding = 20
 radius = 0
 scale = 0.8000000044703484
 shadow = false
-start = [ "btn", "workspaces", "active_window" ]
+start = [ "btn", "workspaces", "touchpad_gesture", "active_window" ]
 thickness = 20
 widget_spacing = 4
 
@@ -160,7 +160,7 @@ widget_order = [
     [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
     box_height = 196.0
     box_width = 720.0
-    cx = 768.00048828125
+    cx = 768.0005493164062
     cy = 721.2001953125
     output = "eDP-1"
     placement_height = 864.0
@@ -223,7 +223,29 @@ panel_open_near_click = true
 panel_position = "auto"
 
 [plugins]
-enabled = [ "ezequiel/mango_layouts", "estvoid/sony_headphones", "icefish/phone-operate", "3dprogramin/ufw", "rylos/syncthing" ]
+enabled = [
+    "ezequiel/mango_layouts",
+    "estvoid/sony_headphones",
+    "icefish/phone-operate",
+    "3dprogramin/ufw",
+    "rylos/syncthing",
+    "roychuang/touchpad_gesture"
+]
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/official-plugins"
+    name = "official"
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/community-plugins"
+    name = "community"
+
+    [[plugins.source]]
+    kind = "path"
+    location = "/home/roychuang/Vibe/noctalia-plugins"
+    name = "local"
 
 [shell]
 avatar_path = "/home/roychuang/Pictures/うれしい～_129479431.jpg"
@@ -342,6 +364,9 @@ type = "icefish/phone-operate:status"
 
 [widget.status_2]
 type = "3dprogramin/ufw:status"
+
+[widget.touchpad_gesture]
+type = "roychuang/touchpad_gesture:status"
 
 [widget.wallpaper]
 enabled = false

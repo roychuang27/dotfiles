@@ -1,94 +1,97 @@
-#!/bin/bash
+#!/usr/bin/env nu
 
-export ASAN_OPTIONS=detect_invalid_pointer_pairs=2
-export SHELL=/usr/bin/bash
+def parse-args [defaults: list<string>, rest: list<string>]: nothing -> record<args: list<string>, inputs: list<string>> {
+    mut args = $defaults
+    mut inputs = []
 
-file="$1"
-exe=$(mktemp)
+    for arg in $rest {
+        if ($arg | str starts-with "-std=") {
+            $args = ($args | each {|a| if ($a | str starts-with "-std=") { $arg } else { $a } })
+        } else if ($arg | str starts-with "-D") {
+            let name = ($arg | str substring 2.. | split row "=" | first)
+            let prefix_eq = $"-D($name)="
+            let exact = $"-D($name)"
+            mut replaced = false
+            mut next_args = []
+            for a in $args {
+                if (not $replaced) and ($a == $exact or ($a | str starts-with $prefix_eq)) {
+                    $next_args = ($next_args | append $arg)
+                    $replaced = true
+                } else {
+                    $next_args = ($next_args | append $a)
+                }
+            }
+            if not $replaced {
+                $next_args = ($next_args | append $arg)
+            }
+            $args = $next_args
+        } else if ($arg | str starts-with "-") {
+            $args = ($args | append $arg)
+        } else {
+            $inputs = ($inputs | append $arg)
+        }
+    }
 
-trap 'rm -f "$exe"' EXIT
-
-args=(
-    -std=c++23
-    -DLOCAL
-    -Wall -Wextra -Wshadow
-    -fmax-errors=1
-    -O0
-    -g
-    -D_GLIBCXX_DEBUG
-    -D_GLIBCXX_ASSERTIONS
-)
-
-inputs=()
-
-for arg in "${@:2}"; do
-    case "$arg" in
-        -std=*)
-            for i in "${!args[@]}"; do
-                [[ "${args[i]}" == -std=* ]] && args[i]="$arg"
-            done
-            ;;
-        -D*)
-            name="${arg#-D}"
-            name="${name%%=*}"
-
-            replaced=false
-            for i in "${!args[@]}"; do
-                if [[ "${args[i]}" == -D"$name" || "${args[i]}" == -D"$name="* ]]; then
-                    args[i]="$arg"
-                    replaced=true
-                    break
-                fi
-            done
-
-            $replaced || args+=("$arg")
-            ;;
-        -*)
-            args+=("$arg")
-            ;;
-        *)
-            inputs+=("$arg")
-            ;;
-    esac
-done
-
-start=${EPOCHREALTIME/./}
-
-g++ "${args[@]}" "$file" -o "$exe" || exit 1
-
-end=${EPOCHREALTIME/./}
-printf 'Compilation took %.6f seconds\n' "$((end - start))e-6"
-
-run_gdb() {
-    local input="$1"
-
-    if [[ -n "$input" ]]; then
-        # Quote the input filename for GDB.
-        local escaped=${input//\\/\\\\}
-        escaped=${escaped//\"/\\\"}
-
-        gdb -q "$exe" \
-            -ex 'set pagination off'        \
-            -ex 'set startup-with-shell on' \
-            -ex 'set confirm off'           \
-            -ex 'catch throw'               \
-            -ex "run < \"$escaped\""
-    else
-        gdb -q "$exe" \
-            -ex 'set pagination off'        \
-            -ex 'set startup-with-shell on' \
-            -ex 'set confirm off'           \
-            -ex 'catch throw'               \
-            -ex 'run'
-    fi
+    { args: $args, inputs: $inputs }
 }
 
-if ((${#inputs[@]} == 0)); then
-    run_gdb
-else
-    for input in "${inputs[@]}"; do
-        printf '\n\033[1;34m===== %s =====\033[0m\n' "$input"
-        run_gdb "$input"
-        echo
-    done
-fi
+def run-gdb [exe: string, input: string = ""]: nothing -> nothing {
+    let run_cmd = if ($input | is-not-empty) {
+        let escaped = ($input | str replace -a '\' '\\' | str replace -a '"' '\"')
+        $'run < "($escaped)"'
+    } else {
+        "run"
+    }
+
+    with-env {
+        ASAN_OPTIONS: "detect_invalid_pointer_pairs=2"
+        SHELL: "/usr/bin/bash"
+    } {
+        ^gdb -q $exe -ex "set pagination off" -ex "set startup-with-shell on" -ex "set confirm off" -ex "catch throw" -ex $run_cmd
+    }
+}
+
+def --wrapped main [file: string, ...rest: string] {
+    let defaults = [
+        "-std=c++23"
+        "-DLOCAL"
+        "-Wall"
+        "-Wextra"
+        "-Wshadow"
+        "-fmax-errors=1"
+        "-O0"
+        "-g"
+        "-D_GLIBCXX_DEBUG"
+        "-D_GLIBCXX_ASSERTIONS"
+    ]
+
+    let parsed = (parse-args $defaults $rest)
+    let exe = (^mktemp | str trim)
+
+    try {
+        let start = (date now)
+        ^g++ ...$parsed.args $file -o $exe
+        let rc = $env.LAST_EXIT_CODE
+        if $rc != 0 {
+            rm -f $exe
+            exit $rc
+        }
+        let elapsed = (((date now) - $start) / 1sec | into string -d 6)
+        print $"Compilation took ($elapsed) seconds"
+
+        if ($parsed.inputs | is-empty) {
+            run-gdb $exe
+        } else {
+            for input in $parsed.inputs {
+                print $"\n(ansi blue_bold)===== ($input) =====(ansi reset)"
+                run-gdb $exe $input
+                print ""
+            }
+        }
+    } catch {|err|
+        rm -f $exe
+        error make $err
+    }
+
+    rm -f $exe
+}
