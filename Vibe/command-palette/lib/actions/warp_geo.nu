@@ -7,7 +7,7 @@ export def invoke []: nothing -> nothing {
         return
     }
 
-    ^notify-send -a warp-geo -i network-vpn -h string:x-canonical-private-synchronous:warp-geo "WARP GeoIP" "Probing Cloudflare WARP & Google GeoIP…" o+e>| ignore
+    # ^notify-send -a warp-geo -i network-vpn -h string:x-canonical-private-synchronous:warp-geo "WARP GeoIP" "Probing Cloudflare WARP & Google GeoIP…" o+e>| ignore
 
     let res = (^$bin --json | complete)
     if $res.exit_code != 0 {

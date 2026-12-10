@@ -6,8 +6,12 @@ use lib/history.nu
 use lib/registry.nu
 use lib/actions
 
-def execute-command [item: record]: nothing -> nothing {
+def execute-command [item: record, ui_backend: string = "fuzzel"]: nothing -> nothing {
     history record-use $item.id
+    if ($item.action? | default "" | is-not-empty) {
+        actions dispatch $item.action $ui_backend
+        return
+    }
     let argv = $item.cmd
     if ($argv | is-empty) {
         return
@@ -24,16 +28,27 @@ def execute-command [item: record]: nothing -> nothing {
 
 def main [
     --ui: string = "fuzzel"  # UI backend: fuzzel, noctalia, or fzf
+    --commands-only          # Show only curated/custom commands (exclude .desktop apps)
     --list                   # List all available commands and exit
+    --dump-catalog           # Print full catalog + layout as JSON (used by GUI editor)
     --run: string = ""       # Run the first command matching this substring
-    --action: string = ""    # Run a built-in native action (cf, tmux-cleanup, wlscale [arg], warp-geo)
+    --action: string = ""    # Run a built-in native action (cf, group <id>, noctalia-ipc, mangowm-ipc, run-exec, editor, ...)
 ] {
+    if $dump_catalog {
+        registry dump-catalog | to json | print
+        return
+    }
+
     if ($action | is-not-empty) {
         actions dispatch $action $ui
         return
     }
 
-    let commands = (registry all-commands)
+    let commands = if $commands_only {
+        registry all-commands --commands-only
+    } else {
+        registry all-commands
+    }
 
     if $list {
         $commands | select id category title | print
@@ -46,12 +61,12 @@ def main [
         if ($matches | is-empty) {
             error make { msg: $"No command matching '($run)'" }
         }
-        execute-command ($matches | first)
+        execute-command ($matches | first) $ui
         return
     }
 
     let selected = (ui pick-command $commands $ui)
     if $selected != null {
-        execute-command $selected
+        execute-command $selected $ui
     }
 }

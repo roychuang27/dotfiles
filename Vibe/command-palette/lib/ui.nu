@@ -21,6 +21,7 @@ export def pick-line [
     entries: string
     ui: string = "fuzzel"
     --prompt: string = "❯ "
+    --placeholder: string = ""
     --lines: int = 12
     --width: int = 100
 ]: nothing -> string {
@@ -28,23 +29,33 @@ export def pick-line [
         let res = ($entries | ^noctalia dmenu --prompt $prompt | complete)
         if $res.exit_code == 0 { $res.stdout | str trim } else { "" }
     } else if $ui == "fzf" {
-        let res = ($entries | ^fzf $"--prompt=($prompt)" --reverse | complete)
+        let res = ($entries | ^fzf $"--prompt=($prompt)" --reverse --scrollbar="┃" | complete)
         if $res.exit_code == 0 { $res.stdout | str trim } else { "" }
     } else {
-        let res = (run-fuzzel-raw $entries [
+        mut args = [
             "-l", ($lines | into string),
             "--anchor=top",
             $"--width=($width)",
+            "--counter",
             "--prompt", $prompt
-        ])
+        ]
+        if ($placeholder | is-not-empty) {
+            $args = ($args | append ["--placeholder", $placeholder])
+        }
+        let res = (run-fuzzel-raw $entries $args)
         if $res.exit_code == 0 { $res.stdout | str trim } else { "" }
     }
 }
 
-export def pick-command [commands: table, ui: string]: nothing -> any {
+export def pick-command [
+    commands: table
+    ui: string
+    --prompt: string = "❯ "
+    --placeholder: string = "Command Palette..."
+]: nothing -> any {
     if $ui == "noctalia" {
         let entries = ($commands | get label | str join "\n")
-        let res = ($entries | ^noctalia dmenu --prompt "❯ " | complete)
+        let res = ($entries | ^noctalia dmenu --prompt $prompt | complete)
         if $res.exit_code != 0 {
             return null
         }
@@ -56,7 +67,7 @@ export def pick-command [commands: table, ui: string]: nothing -> any {
         if ($matches | is-empty) { null } else { $matches | first }
     } else if $ui == "fzf" {
         let entries = ($commands | enumerate | each {|r| $"($r.index)\t($r.item.label)" } | str join "\n")
-        let res = ($entries | ^fzf --with-nth=2.. --delimiter="\t" --prompt="❯ " --reverse | complete)
+        let res = ($entries | ^fzf --with-nth=2.. --delimiter="\t" $"--prompt=($prompt)" --reverse --scrollbar="┃" | complete)
         if $res.exit_code != 0 {
             return null
         }
@@ -66,7 +77,7 @@ export def pick-command [commands: table, ui: string]: nothing -> any {
         let entries = ($commands | each {|item|
             $"($item.label)\u{0}icon\u{1f}($item.icon)"
         } | str join "\n")
-        let res = (run-fuzzel-raw $entries ["--index", "--prompt", "❯ ", "--placeholder", "Command Palette...", "--lines", "16"])
+        let res = (run-fuzzel-raw $entries ["--index", "--counter", "--prompt", $prompt, "--placeholder", $placeholder, "--lines", "16"])
         if $res.exit_code != 0 {
             if ($res.stderr | str trim | is-not-empty) {
                 print -e $res.stderr
