@@ -1,0 +1,9 @@
+#!/bin/sh
+VENV_PY="/home/roychuang/Vibe/document_scanner/.venv/bin/python"
+if [ "${1:-}" = "scan" ]; then
+    exec "$VENV_PY" /home/roychuang/Vibe/document_scanner/cli.py "$@"
+fi
+if [ ! -t 0 ] && command -v footclient >/dev/null 2>&1; then
+    exec footclient -T "Document Scanner" -a document_scanner "$VENV_PY" /home/roychuang/Vibe/document_scanner/server.py "$@"
+fi
+exec "$VENV_PY" /home/roychuang/Vibe/document_scanner/server.py "$@"

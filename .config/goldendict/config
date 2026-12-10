@@ -1,4 +1,4 @@
-<config>
+<config version="2">
  <paths>
   <path recursive="0">/home/roychuang/Documents/Dictionary/</path>
  </paths>
@@ -90,8 +90,9 @@
  <preferences>
   <interfaceLanguage></interfaceLanguage>
   <interfaceFont>Adwaita Sans</interfaceFont>
-  <interfaceFontSize_0>12</interfaceFontSize_0>
-  <enableInterfaceFont>0</enableInterfaceFont>
+  <interfaceFontSize_0>9</interfaceFontSize_0>
+  <enableInterfaceFontFamily>0</enableInterfaceFontFamily>
+  <enableInterfaceFontSize>0</enableInterfaceFontSize>
   <customFonts monospace="0xProto Nerd Font Mono" sans-serif="Noto Sans CJK TC Black" serif="Noto Serif CJK TC" standard="Noto Serif CJK TC"/>
   <useFallbackFonts>1</useFallbackFonts>
   <displayStyle></displayStyle>
@@ -125,6 +126,7 @@
   <ignoreOwnClipboardChanges>0</ignoreOwnClipboardChanges>
   <scanToMainWindow>0</scanToMainWindow>
   <ignoreDiacritics>0</ignoreDiacritics>
+  <searchMode>prefix</searchMode>
   <ignorePunctuation>1</ignorePunctuation>
   <sessionCollapse>0</sessionCollapse>
   <trackClipboardScan>1</trackClipboardScan>
@@ -193,10 +195,11 @@
  <popupWindowAlwaysOnTop>0</popupWindowAlwaysOnTop>
  <mainWindowState>AAAA/wAAAAD9AAAAAgAAAAAAAABkAAABt/wCAAAAAfsAAAAUAHMAZQBhAHIAYwBoAFAAYQBuAGUAAAAAYwAAAbcAAACrAP///wAAAAEAAADMAAACPfwCAAAAA/sAAAASAGQAaQBjAHQAcwBQAGEAbgBlAQAAAHsAAAC/AAAAcgD////7AAAAGgBmAGEAdgBvAHIAaQB0AGUAcwBQAGEAbgBlAQAAATsAAAC9AAAAcgD////7AAAAFgBoAGkAcwB0AG8AcgB5AFAAYQBuAGUBAAAB+QAAAL8AAAByAP///wAABC8AAAI9AAAABAAAAAQAAAAIAAAACPwAAAACAAAAAgAAAAEAAAAUAG4AYQB2AFQAbwBvAGwAYgBhAHIBAAAAAP////8AAAAAAAAAAAAAAAIAAAABAAAAGgBkAGkAYwB0AGkAbwBuAGEAcgB5AEIAYQByAQAAAAD/////AAAAAAAAAAA=</mainWindowState>
  <mainWindowGeometry>AdnQywADAAAAAAAAAAAAAAAABPsAAAK3AAAAAAAAAAAAAAT7AAACtwAAAAACAAAABQAAAAAAAAAAAAAABPsAAAK3</mainWindowGeometry>
+ <dockWidgetSizes/>
  <dictInfoGeometry></dictInfoGeometry>
  <inspectorGeometry></inspectorGeometry>
  <dictionariesDialogGeometry>AdnQywADAAAAAAAAAAAAAAAAA14AAAI7AAAAAAAAAAAAAANeAAACOwAAAAAAAAAABQAAAAAAAAAAAAAAA14AAAI7</dictionariesDialogGeometry>
- <timeForNewReleaseCheck>2026-12-01T00:41:33</timeForNewReleaseCheck>
+ <timeForNewReleaseCheck>2026-12-10T08:55:32</timeForNewReleaseCheck>
  <skippedRelease></skippedRelease>
  <showingDictBarNames>0</showingDictBarNames>
  <usingToolbarsIconSize>1</usingToolbarsIconSize>

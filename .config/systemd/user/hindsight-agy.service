@@ -1,0 +1,17 @@
+[Unit]
+Description=Hindsight Local Memory Server (profile: agy)
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/home/roychuang/.hindsight/profiles/agy.env
+Environment=HINDSIGHT_API_DATABASE_URL=pg0://hindsight-embed-agy
+Environment=HINDSIGHT_API_HOST=127.0.0.1
+Environment=HINDSIGHT_API_PORT=9077
+Environment=PATH=/home/roychuang/.local/share/mcp/hindsight-agy-wrapper:/home/roychuang/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=/home/roychuang/.local/share/uv/tools/hindsight-embed/bin/hindsight-api --host 127.0.0.1 --port 9077
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

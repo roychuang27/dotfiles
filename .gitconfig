@@ -1,3 +1,13 @@
 [user]
 	email = roychuang27@protonmail.com
 	name = roychuang
+[core]
+	editor = helix
+[diff]
+	tool = helix-foot
+[difftool]
+	prompt = false
+[difftool "helix-foot"]
+	cmd = "footclient -E -a helix-diff -T \"git diff: $BASE\" -- helix --vsplit \"$LOCAL\" \"$REMOTE\""
+[alias]
+	hxdiff = "!sh -c 'tmp=$(mktemp /tmp/git-diff-XXXXXX.diff); git diff \"$@\" > \"$tmp\"; footclient -E -a helix-diff -T \"git diff\" -- helix \"$tmp\"; rm -f \"$tmp\"' -"

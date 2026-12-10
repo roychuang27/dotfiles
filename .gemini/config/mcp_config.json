@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "hindsight": {
+      "url": "http://127.0.0.1:9077/mcp/default/"
+    }
+  }
+}

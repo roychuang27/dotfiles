@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bash-review-mcp"
+version = "0.1.0"
+description = "MCP server with a native Wayland/GTK4 pop-up UI for human review of bash commands"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+bash-review-mcp = "bash_review_mcp.server:main"
+bash-review-ui = "bash_review_mcp.ui.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bash_review_mcp"]

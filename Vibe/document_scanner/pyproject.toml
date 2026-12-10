@@ -1,0 +1,27 @@
+[project]
+name = "document-scanner"
+version = "0.1.0"
+description = "Dual-stack (Classical + Neural) smartphone document scanner with CLI and mobile-friendly web UI"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "docaligner-docsaid>=1.1.1",
+    "fastapi>=0.115.0",
+    "img2pdf>=0.6.0",
+    "numpy>=1.26.0,<2.3",
+    "onnxruntime-gpu>=1.32.0",
+    "opencv-python-headless>=4.10.0",
+    "pillow>=10.4.0",
+    "python-multipart>=0.0.12",
+    "rapid-undistorted>=0.0.1",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[tool.uv]
+# Prevent rapid-undistorted's CPU-only onnxruntime dependency from overwriting onnxruntime-gpu,
+# and allow CUDA 13 native onnxruntime-gpu>=1.32.0 with capybara-docsaid.
+exclude-dependencies = ["onnxruntime"]
+override-dependencies = ["onnxruntime-gpu>=1.32.0"]
+
+[project.scripts]
+docscan = "cli:main"
+docscan-server = "server:main"

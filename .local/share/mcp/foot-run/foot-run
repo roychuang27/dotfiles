@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""foot-run: Execute a command inside a new footclient window with live logs & PTY.
+
+Usage:
+    foot-run [OPTIONS] -- <command> [args...]
+    foot-run [OPTIONS] <command> [args...]
+
+Spawns a new `footclient` terminal window displaying live colored output and
+progress bars (via a real PTY), captures the full output log, waits until the
+command finishes, echoes the captured log to stdout, and exits with the exact
+exit code of the wrapped command.
+"""
+
+from __future__ import annotations
+
+import argparse
+import errno
+import fcntl
+import json
+import os
+import pty
+import select
+import shlex
+import shutil
+import signal
+import struct
+import subprocess
+import sys
+import tempfile
+import termios
+import time
+import tty
+from pathlib import Path
+from typing import Sequence
+
+sys.dont_write_bytecode = True
+
+
+def _copy_winsize(src_fd: int, dst_fd: int) -> None:
+    try:
+        packed = fcntl.ioctl(src_fd, termios.TIOCGWINSZ, b"\x00" * 8)
+        fcntl.ioctl(dst_fd, termios.TIOCSWINSZ, packed)
+    except OSError:
+        pass
+
+
+def _run_inner(spec_path: str) -> int:
+    """Entrypoint executed inside the footclient terminal window."""
+    spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+    argv: list[str] = spec["argv"]
+    cwd: str = spec["cwd"]
+    log_path = Path(spec["log_path"])
+    status_path = Path(spec["status_path"])
+    hold: bool = bool(spec.get("hold", False))
+    hold_on_error: bool = bool(spec.get("hold_on_error", False))
+    linger: float = float(spec.get("linger", 0.0))
+
+    cmd_display = " ".join(shlex.quote(a) for a in argv)
+    header = (
+        f"\033[1;36m[foot-run]\033[0m \033[2mcwd:\033[0m {cwd}\r\n"
+        f"\033[1;36m[foot-run]\033[0m \033[1m$ {cmd_display}\033[0m\r\n"
+        f"\033[2m{'─' * 60}\033[0m\r\n"
+    )
+    sys.stdout.buffer.write(header.encode("utf-8"))
+    sys.stdout.buffer.flush()
+
+    start = time.monotonic()
+    master_fd, slave_fd = pty.openpty()
+
+    stdin_is_tty = sys.stdin.isatty()
+    old_tty_attrs = None
+    if stdin_is_tty:
+        _copy_winsize(sys.stdin.fileno(), slave_fd)
+        old_tty_attrs = termios.tcgetattr(sys.stdin.fileno())
+
+    def _on_winch(_signum: int, _frame: object) -> None:
+        if stdin_is_tty:
+            _copy_winsize(sys.stdin.fileno(), master_fd)
+
+    signal.signal(signal.SIGWINCH, _on_winch)
+
+    exit_code = 1
+    try:
+        proc = subprocess.Popen(
+            argv,
+            cwd=cwd,
+            stdin=slave_fd,
+            stdout=slave_fd,
+            stderr=slave_fd,
+            close_fds=True,
+            start_new_session=True,
+        )
+    except OSError as exc:
+        os.close(master_fd)
+        os.close(slave_fd)
+        err_msg = f"[foot-run] Failed to start command: {exc}\n"
+        log_path.write_text(err_msg, encoding="utf-8")
+        sys.stdout.buffer.write(err_msg.encode("utf-8"))
+        sys.stdout.buffer.flush()
+        status_path.write_text("127", encoding="utf-8")
+        if hold or hold_on_error:
+            _wait_for_dismiss()
+        return 127
+
+    os.close(slave_fd)
+
+    try:
+        if stdin_is_tty:
+            tty.setraw(sys.stdin.fileno())
+
+        with log_path.open("wb") as log_file:
+            stdin_fd = sys.stdin.fileno() if stdin_is_tty else None
+            while True:
+                read_fds = [master_fd]
+                if stdin_fd is not None:
+                    read_fds.append(stdin_fd)
+
+                try:
+                    ready, _, _ = select.select(read_fds, [], [], 0.1)
+                except InterruptedError:
+                    continue
+
+                if master_fd in ready:
+                    try:
+                        chunk = os.read(master_fd, 4096)
+                    except OSError as exc:
+                        if exc.errno == errno.EIO:
+                            chunk = b""
+                        else:
+                            raise
+                    if not chunk:
+                        break
+                    sys.stdout.buffer.write(chunk)
+                    sys.stdout.buffer.flush()
+                    log_file.write(chunk)
+                    log_file.flush()
+
+                if stdin_fd is not None and stdin_fd in ready:
+                    try:
+                        user_input = os.read(stdin_fd, 1024)
+                    except OSError:
+                        user_input = b""
+                    if user_input:
+                        try:
+                            os.write(master_fd, user_input)
+                        except OSError:
+                            pass
+                    else:
+                        stdin_fd = None
+
+                if proc.poll() is not None and master_fd not in ready:
+                    # Drain any remaining buffered bytes from PTY master.
+                    while True:
+                        try:
+                            r_drain, _, _ = select.select([master_fd], [], [], 0.02)
+                            if not r_drain:
+                                break
+                            chunk = os.read(master_fd, 4096)
+                            if not chunk:
+                                break
+                            sys.stdout.buffer.write(chunk)
+                            sys.stdout.buffer.flush()
+                            log_file.write(chunk)
+                            log_file.flush()
+                        except OSError:
+                            break
+                    break
+
+        exit_code = proc.wait()
+    finally:
+        if old_tty_attrs is not None:
+            try:
+                termios.tcsetattr(sys.stdin.fileno(), termios.TCSADRAIN, old_tty_attrs)
+            except OSError:
+                pass
+        try:
+            os.close(master_fd)
+        except OSError:
+            pass
+
+    elapsed = time.monotonic() - start
+    status_path.write_text(str(exit_code), encoding="utf-8")
+
+    color = "32" if exit_code == 0 else "31"
+    mark = "✓" if exit_code == 0 else "✗"
+    footer = (
+        f"\n\033[2m{'─' * 60}\033[0m\n"
+        f"\033[1;{color}m[foot-run] {mark} Exited with code {exit_code} ({elapsed:.2f}s)\033[0m\n"
+    )
+    sys.stdout.buffer.write(footer.encode("utf-8"))
+    sys.stdout.buffer.flush()
+
+    if hold or (hold_on_error and exit_code != 0):
+        _wait_for_dismiss()
+    elif linger > 0:
+        time.sleep(linger)
+
+    return exit_code
+
+
+def _wait_for_dismiss() -> None:
+    try:
+        sys.stdout.write("\033[2mPress Enter to close this window...\033[0m ")
+        sys.stdout.flush()
+        sys.stdin.readline()
+    except (EOFError, KeyboardInterrupt):
+        pass
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="foot-run",
+        description=(
+            "Run a command inside a new footclient window so you can watch live "
+            "output/progress while preserving exit code and logs for the caller."
+        ),
+    )
+    parser.add_argument("-T", "--title", help="Window title (default: 'foot-run: <cmd>').")
+    parser.add_argument(
+        "-D", "--cwd", default=None, help="Working directory (default: current directory)."
+    )
+    parser.add_argument(
+        "-a", "--app-id", default="foot-run", help="Wayland app-id (default: 'foot-run')."
+    )
+    parser.add_argument(
+        "-H",
+        "--hold",
+        action="store_true",
+        help="Keep the footclient window open until Enter is pressed.",
+    )
+    parser.add_argument(
+        "--hold-on-error",
+        action="store_true",
+        help="Keep the footclient window open if the command exits non-zero.",
+    )
+    parser.add_argument(
+        "--linger",
+        type=float,
+        default=0.0,
+        help="Seconds to pause before closing the window after completion (default: 0).",
+    )
+    parser.add_argument(
+        "--log",
+        dest="log_file",
+        default=None,
+        help="Persist captured raw output log to this file path.",
+    )
+    parser.add_argument(
+        "--quiet-stdout",
+        action="store_true",
+        help="Do not echo captured output back to caller stdout after exit.",
+    )
+    parser.add_argument(
+        "--no-fallback",
+        action="store_true",
+        help="Fail instead of falling back to direct execution when footclient/foot cannot open.",
+    )
+    parser.add_argument(
+        "--_inner",
+        dest="inner_spec",
+        default=None,
+        help=argparse.SUPPRESS,
+    )
+    parser.add_argument(
+        "command",
+        nargs=argparse.REMAINDER,
+        help="Command and arguments to execute (optionally preceded by --).",
+    )
+    return parser
+
+
+def _normalize_command(cmd: list[str]) -> list[str]:
+    if cmd and cmd[0] == "--":
+        return cmd[1:]
+    return cmd
+
+
+def _has_wayland_display() -> bool:
+    return bool(os.environ.get("WAYLAND_DISPLAY"))
+
+
+def _launch_in_terminal(
+    terminal_bin: str,
+    title: str,
+    app_id: str,
+    cwd: str,
+    spec_path: Path,
+) -> subprocess.CompletedProcess[bytes]:
+    script_self = str(Path(__file__).resolve())
+    cmd = [
+        terminal_bin,
+        "-a",
+        app_id,
+        "-T",
+        title,
+        "-D",
+        cwd,
+    ]
+    if Path(terminal_bin).name == "footclient":
+        cmd.append("-E")
+    cmd.extend(["--", sys.executable, "-B", script_self, "--_inner", str(spec_path)])
+    return subprocess.run(cmd, check=False)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.inner_spec is not None:
+        return _run_inner(args.inner_spec)
+
+    cmd = _normalize_command(args.command)
+    if not cmd:
+        parser.error("No command specified. Example: foot-run -- nu script.nu")
+
+    cwd = str(Path(args.cwd).expanduser().resolve()) if args.cwd else os.getcwd()
+    default_title = f"foot-run: {' '.join(cmd)[:64]}"
+    title = args.title or default_title
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix="foot-run-"))
+    log_path = (
+        Path(args.log_file).expanduser().resolve()
+        if args.log_file
+        else tmp_dir / "output.log"
+    )
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    status_path = tmp_dir / "exit_code"
+    spec_path = tmp_dir / "spec.json"
+
+    spec = {
+        "argv": cmd,
+        "cwd": cwd,
+        "title": title,
+        "log_path": str(log_path),
+        "status_path": str(status_path),
+        "hold": args.hold,
+        "hold_on_error": args.hold_on_error,
+        "linger": args.linger,
+    }
+    spec_path.write_text(json.dumps(spec), encoding="utf-8")
+
+    try:
+        launched = False
+        if _has_wayland_display():
+            for bin_name in ("footclient", "foot"):
+                term_bin = shutil.which(bin_name)
+                if not term_bin:
+                    continue
+                res = _launch_in_terminal(term_bin, title, args.app_id, cwd, spec_path)
+                if status_path.exists():
+                    launched = True
+                    break
+                # If footclient failed before starting the inner script (e.g. no foot server),
+                # fall through to try standalone `foot`.
+                if res.returncode == 0 and status_path.exists():
+                    launched = True
+                    break
+
+        if not launched:
+            if args.no_fallback:
+                print(
+                    "[foot-run] Could not launch footclient/foot window (WAYLAND_DISPLAY unavailable or server not running).",
+                    file=sys.stderr,
+                )
+                return 1
+            print(
+                "[foot-run] Falling back to direct execution (no Wayland/footclient available).",
+                file=sys.stderr,
+            )
+            direct = subprocess.run(cmd, cwd=cwd, check=False)
+            return direct.returncode
+
+        if not args.quiet_stdout and log_path.exists():
+            data = log_path.read_bytes()
+            if data:
+                sys.stdout.buffer.write(data)
+                sys.stdout.buffer.flush()
+
+        try:
+            return int(status_path.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError):
+            return 1
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

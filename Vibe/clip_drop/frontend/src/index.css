@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@import "react-image-crop/dist/ReactCrop.css";
+
+/* Extracted from Noctalia active palette (~/.config/noctalia/palettes/145215368-rb.json, dark + pure_black_dark) */
+@theme {
+  --color-ctp-rosewater: #e2e2e2;
+  --color-ctp-flamingo: #ffcbc5;
+  --color-ctp-pink: #c5c3ea;
+  --color-ctp-mauve: #61d4ff;
+  --color-ctp-red: #ffb4ab;
+  --color-ctp-maroon: #ffcbc5;
+  --color-ctp-peach: #d5d3ff;
+  --color-ctp-yellow: #c4d9f4;
+  --color-ctp-green: #c0dfc3;
+  --color-ctp-teal: #b2ccc3;
+  --color-ctp-sky: #9ce1ff;
+  --color-ctp-sapphire: #a8e1e6;
+  --color-ctp-blue: #9bcbff;
+  --color-ctp-lavender: #c5c3ea;
+  --color-ctp-text: #e2e2e2;
+  --color-ctp-subtext1: #d4d4d4;
+  --color-ctp-subtext0: #c6c6c6;
+  --color-ctp-overlay2: #a8a8a8;
+  --color-ctp-overlay1: #919191;
+  --color-ctp-overlay0: #737373;
+  --color-ctp-surface2: #5a5a5a;
+  --color-ctp-surface1: #474747;
+  --color-ctp-surface0: #1f1f1f;
+  --color-ctp-base: #131313;
+  --color-ctp-mantle: #0a0a0a;
+  --color-ctp-crust: #000000;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--color-ctp-base);
+    color: var(--color-ctp-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+}
+
+/* Hide scrollbars on horizontal pill bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom touch-friendly Catppuccin Mocha range sliders */
+input[type="range"].ctp-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  height: 28px;
+}
+
+input[type="range"].ctp-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-ctp-surface1);
+}
+
+input[type="range"].ctp-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-ctp-mauve);
+  border: 2px solid var(--color-ctp-crust);
+  box-shadow: 0 2px 8px rgba(17, 17, 27, 0.55);
+  margin-top: -8px;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+input[type="range"].ctp-slider:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+  background: var(--color-ctp-lavender);
+}
+
+input[type="range"].ctp-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-ctp-surface1);
+}
+
+input[type="range"].ctp-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-ctp-mauve);
+  border: 2px solid var(--color-ctp-crust);
+  box-shadow: 0 2px 8px rgba(17, 17, 27, 0.55);
+}
+
+/* Indeterminate upload progress animation */
+@keyframes progress-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+.animate-progress-slide {
+  animation: progress-slide 1.1s infinite ease-in-out;
+}
+
+/* Catppuccin Mocha + Mobile Touch Ergonomics for react-image-crop */
+.ReactCrop {
+  display: inline-flex !important;
+  max-width: 100%;
+  max-height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.ReactCrop__child-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ReactCrop__crop-selection {
+  border: 1.5px solid rgba(226, 226, 226, 0.9) !important;
+  box-shadow: 0 0 0 9999em rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Rule-of-thirds grid */
+.ReactCrop__rule-of-thirds-vt::before,
+.ReactCrop__rule-of-thirds-vt::after,
+.ReactCrop__rule-of-thirds-hz::before,
+.ReactCrop__rule-of-thirds-hz::after {
+  background-color: rgba(226, 226, 226, 0.28) !important;
+}
+
+/* Visible handles: bold Catppuccin Mauve dots/bars with huge 44px touch targets */
+.ReactCrop__drag-handle {
+  width: 18px !important;
+  height: 18px !important;
+  background-color: var(--color-ctp-mauve) !important;
+  border: 2px solid var(--color-ctp-crust) !important;
+  border-radius: 5px !important;
+  box-shadow: 0 2px 6px rgba(17, 17, 27, 0.65);
+}
+
+.ReactCrop__drag-handle::after {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+.ReactCrop__drag-handle.ord-nw {
+  margin-top: -9px !important;
+  margin-left: -9px !important;
+}
+.ReactCrop__drag-handle.ord-ne {
+  margin-top: -9px !important;
+  margin-right: -9px !important;
+}
+.ReactCrop__drag-handle.ord-sw {
+  margin-bottom: -9px !important;
+  margin-left: -9px !important;
+}
+.ReactCrop__drag-handle.ord-se {
+  margin-bottom: -9px !important;
+  margin-right: -9px !important;
+}
+
+.ReactCrop__drag-handle.ord-n,
+.ReactCrop__drag-handle.ord-s {
+  width: 28px !important;
+  height: 10px !important;
+  border-radius: 999px !important;
+  margin-left: -14px !important;
+}
+.ReactCrop__drag-handle.ord-n {
+  margin-top: -5px !important;
+}
+.ReactCrop__drag-handle.ord-s {
+  margin-bottom: -5px !important;
+}
+
+.ReactCrop__drag-handle.ord-e,
+.ReactCrop__drag-handle.ord-w {
+  width: 10px !important;
+  height: 28px !important;
+  border-radius: 999px !important;
+  margin-top: -14px !important;
+}
+.ReactCrop__drag-handle.ord-e {
+  margin-right: -5px !important;
+}
+.ReactCrop__drag-handle.ord-w {
+  margin-left: -5px !important;
+}

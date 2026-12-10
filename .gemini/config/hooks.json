@@ -1,0 +1,17 @@
+{
+  "nushell-auto-mode": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "call_mcp_tool|mcp_nushell_.*|mcp__nushell__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B /home/roychuang/.local/share/mcp/nushell-mcp/pre_tool_use_hook.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

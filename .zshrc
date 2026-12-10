@@ -23,3 +23,5 @@ compinit
 _comp_options+=(globdots)
 
 source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh 2>/dev/null
+
+export LLAMA_BASE_URL=http://127.0.0.1:8080

@@ -7,7 +7,7 @@ mode.insert = "INSERT"
 mode.select = "SELECT"
 
 [editor]
-line-number = "absolute"
+line-number = "relative"
 mouse = true
 color-modes = true
 trim-trailing-whitespace = true

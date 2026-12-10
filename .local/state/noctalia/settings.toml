@@ -18,17 +18,21 @@ end = [
     "brightness",
     "battery",
     "sony_headphones",
+    "status",
+    "status_2",
+    "bar",
     "volume",
     "clock"
 ]
 font_family = "Noto Sans CJK TC"
+font_scale = 1.1999999806284904
 margin_ends = 0
 padding = 20
 radius = 0
-scale = 1.2000000104308128
+scale = 0.8000000044703484
 shadow = false
 start = [ "btn", "workspaces", "active_window" ]
-thickness = 27
+thickness = 20
 widget_spacing = 4
 
 [brightness]
@@ -156,11 +160,11 @@ widget_order = [
     [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
     box_height = 196.0
     box_width = 720.0
-    cx = 960.000244140625
-    cy = 901.5001831054688
+    cx = 768.00048828125
+    cy = 721.2001953125
     output = "eDP-1"
-    placement_height = 1080.0
-    placement_width = 1920.0
+    placement_height = 864.0
+    placement_width = 1536.0
     rotation = 0.0
     type = "login_box"
 
@@ -219,7 +223,7 @@ panel_open_near_click = true
 panel_position = "auto"
 
 [plugins]
-enabled = [ "ezequiel/mango_layouts", "estvoid/sony_headphones" ]
+enabled = [ "ezequiel/mango_layouts", "estvoid/sony_headphones", "icefish/phone-operate", "3dprogramin/ufw", "rylos/syncthing" ]
 
 [shell]
 avatar_path = "/home/roychuang/Pictures/うれしい～_129479431.jpg"
@@ -295,8 +299,8 @@ directory = "/home/roychuang/Pictures/Wallpapers"
     [wallpaper.monitors.eDP-1]
     path = "/home/roychuang/Pictures/Wallpapers/ハローセカイ_145215368.jpg"
 
-[widget.active_window]
-font_weight = 600
+[widget.bar]
+type = "rylos/syncthing:bar"
 
 [widget.brightness]
 show_label = false
@@ -332,6 +336,12 @@ show_label = false
 
 [widget.sony_headphones]
 type = "estvoid/sony_headphones:sony_headphones"
+
+[widget.status]
+type = "icefish/phone-operate:status"
+
+[widget.status_2]
+type = "3dprogramin/ufw:status"
 
 [widget.wallpaper]
 enabled = false

@@ -1,3 +1,0 @@
-#! /usr/bin/sh
-
-python ~/Projects/dotfiles/pull_from_home.py

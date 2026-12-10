@@ -1,22 +1,61 @@
 #!/bin/sh
 
 # Pick a (possibly custom) scale factor and apply it to a monitor via wlr-randr.
+# Usage:
+#   wlscale           - interactive fuzzel picker
+#   wlscale +0.25     - increase current scale by 0.25 (clamped to 1.0-2.0)
+#   wlscale -0.25     - decrease current scale by 0.25 (clamped to 1.0-2.0)
+#   wlscale 1.5       - set scale directly
 
 # All connected/enabled outputs; take the first one.
-output=$(wlr-randr 2>/dev/null | awk 'NF && /^[^\t ]/ { print $1; exit }')
+wlr_out=$(wlr-randr 2>/dev/null)
+output=$(printf '%s\n' "$wlr_out" | awk 'NF && /^[^\t ]/ { print $1; exit }')
 [ -n "$output" ] || {
     notify-send -u critical "wlscale" "no wayland output found" 2>/dev/null
     exit 1
 }
 
-presets="1.0
+current=$(printf '%s\n' "$wlr_out" | awk -v out="$output" '
+    /^[^\t ]/ { in_out = ($1 == out) }
+    in_out && /^[[:space:]]*Scale:/ { print $2; exit }
+')
+
+case "${1:-}" in
+    "")
+        presets="1.0
 1.25
 1.5
 1.75
 2.0"
-
-selected=$(printf '%s\n' "$presets" | fuzzel -d -l 5 --anchor=top --width=50 --prompt="scale: ")
-[ -n "$selected" ] || exit 0
+        selected=$(printf '%s\n' "$presets" | fuzzel -d -l 5 --anchor=top --width=50 --prompt="scale: ")
+        [ -n "$selected" ] || exit 0
+        ;;
+    [+-]*)
+        if ! printf '%s\n' "$1" | awk '!/^[+-][0-9]+(\.[0-9]+)?$/ { exit 1 }'; then
+            notify-send -u critical -a wlscale "wlscale" "'$1' is not a valid scale delta" 2>/dev/null
+            exit 1
+        fi
+        [ -n "$current" ] || {
+            notify-send -u critical -a wlscale "wlscale" "could not read current scale for $output" 2>/dev/null
+            exit 1
+        }
+        selected=$(awk -v cur="$current" -v delta="$1" 'BEGIN {
+            v = cur + delta
+            if (v < 1.0) v = 1.0
+            if (v > 2.0) v = 2.0
+            s = sprintf("%.2f", v)
+            sub(/0$/, "", s)
+            print s
+        }')
+        if awk -v cur="$current" -v sel="$selected" 'BEGIN { exit !(cur + 0 == sel + 0) }'; then
+            notify-send -a wlscale -h string:x-canonical-private-synchronous:wlscale "wlscale" "$output scale already at $selected" 2>/dev/null
+            exit 0
+        fi
+        ;;
+    *)
+        selected="$1"
+        ;;
+esac
 
 # Guard: must be a plain float and within [1.0, 2.0].
 if ! printf '%s\n' "$selected" | awk '
@@ -28,4 +67,4 @@ if ! printf '%s\n' "$selected" | awk '
 fi
 
 wlr-randr --output "$output" --scale "$selected" &&
-    notify-send -a wlscale "wlscale" "$output scale set to $selected" 2>/dev/null
+    notify-send -a wlscale -h string:x-canonical-private-synchronous:wlscale "wlscale" "$output scale set to $selected" 2>/dev/null

@@ -1,22 +1,40 @@
+# Shells & prompt
 .bashrc
 .bash_profile
-.vimrc
-.tmux.conf
-.gitconfig
-.gdbinit
-.config/mimeapps.list
-.config/fish/config.fish
-.config/fontconfig/fonts.conf
-# .config/hypr/hyprland.lua
-.config/kitty/kitty.conf
-.config/kitty/current-theme.conf
+.zshrc
 .config/nushell/env.nu
 .config/nushell/config.nu
+.config/starship.toml
 .local/share/scripts/starship.nu
 .local/share/scripts/zoxide.nu
-# .config/nvim/init.lua
-# .config/nvim/lua/
-# .config/nvim/snippets/
+
+# Terminals, multiplexers, editors & CLI tools
+.config/foot/
+.config/kitty/kitty.conf
+.config/kitty/current-theme.conf
+.tmux.conf
+.config/zellij/config.kdl
+.vimrc
+.config/helix/
+.gitconfig
+.gdbinit
+.config/yazi/yazi.toml
+.config/yazi/init.lua
+.config/yazi/keymap.toml
+.config/yazi/package.toml
+
+# Compositor, launcher, portals & desktop apps
+.config/mango/config.conf
+.config/fuzzel/fuzzel.ini
+.config/xdg-desktop-portal/portals.conf
+.config/mimeapps.list
+.config/mpv.conf
+.config/goldendict/config
+.config/goldendict/styles/
+.local/share/flatpak/overrides/global
+
+# Theming, fonts, GTK / Qt / KDE & Noctalia
+.config/fontconfig/fonts.conf
 .gtkrc-2.0
 .config/gtk-3.0/settings.ini
 .config/gtk-4.0/settings.ini
@@ -30,21 +48,18 @@
 .config/environment.d/90-gtk-qt.conf
 .config/noctalia/templates.toml
 .config/noctalia/templates/qtct.conf
-.local/share/icons/default/index.theme
-.local/share/flatpak/overrides/global
 .local/state/noctalia/settings.toml
-# .config/niri/config.kdl
-# .config/niri/config.kdl.local
-.config/mango/config.conf
+.local/share/icons/default/index.theme
+
+# User scripts (~/.local/bin/; ELF binary `fetch` excluded)
 .local/bin/cf
 .local/bin/cpdbg
 .local/bin/cprun
 .local/bin/fuzzel-wrapper
 .local/bin/tmux-cleanup
 .local/bin/wlscale
-# .local/bin/fetch  (ELF binary excluded)
-# .config/BraveSoftware/Brave-Browser/Default/Preferences
-.config/starship.toml
+
+# Desktop entries (generated caches `intent.cache`, `mimeinfo.cache` excluded)
 .local/share/applications/Helix.desktop
 .local/share/applications/com-maxrave-simpmusic-MainKt.desktop
 .local/share/applications/com.spotify.Client.desktop
@@ -54,17 +69,91 @@
 .local/share/applications/org.kde.gwenview.desktop
 .local/share/applications/org.rncbc.qpwgraph.desktop
 .local/share/applications/yazi.desktop
-# Excluded generated caches: intent.cache, mimeinfo.cache
-.config/foot/
-.zshrc
-.config/helix/
-.config/fuzzel/fuzzel.ini
-.config/xdg-desktop-portal/portals.conf
-.config/zellij/config.kdl
-.config/yazi/yazi.toml
-.config/mpv.conf
-.config/goldendict/config
-.config/goldendict/styles/
+
+# Antigravity / Gemini, MCP servers & Hindsight (tokens, settings.json, projects/, memory.db, .pg0/ excluded)
+.gemini/config/GEMINI.md
+.gemini/config/hooks.json
+.gemini/config/mcp_config.json
+.gemini/config/quota-statusline.nu
+.gemini/config/skills/
+.local/share/mcp/bash-review-mcp/
+.local/share/mcp/foot-run/foot-run
+.local/share/mcp/nushell-mcp/
+.local/share/mcp/hindsight-agy-wrapper/agy
+.local/share/mcp/agy-memory/memory_mcp.py
+.local/share/mcp/agy-memory/recent_sessions.py
+.config/systemd/user/hindsight-agy.service
+.config/systemd/user/hindsight-agy-ui.service
+.hindsight/profiles/agy.env
+
+# OpenCode (node_modules/, package-lock.json, service.json, and auth DB excluded)
+.config/opencode/AGENTS.md
+.config/opencode/opencode.json
+.config/opencode/cli.json
+.config/opencode/opencode-quota/settings.jsonc
+
+# Local utilities (node_modules/, .venv/, __pycache__/, build/, dist/, coverage/, .git/, and Vibe/bin/ symlinks excluded)
+Vibe/bin/clip_drop
+Vibe/bin/document_scanner
+Vibe/fake-resize.sh
+Vibe/qr_popup.py
+Vibe/clip_drop/clip_drop.py
+Vibe/clip_drop/static/
+Vibe/clip_drop/frontend/index.html
+Vibe/clip_drop/frontend/package.json
+Vibe/clip_drop/frontend/pnpm-lock.yaml
+Vibe/clip_drop/frontend/pnpm-workspace.yaml
+Vibe/clip_drop/frontend/tsconfig.json
+Vibe/clip_drop/frontend/vite.config.ts
+Vibe/clip_drop/frontend/src/
+Vibe/document_scanner/cli.py
+Vibe/document_scanner/server.py
+Vibe/document_scanner/pyproject.toml
+Vibe/document_scanner/uv.lock
+Vibe/document_scanner/scanner/__init__.py
+Vibe/document_scanner/scanner/classical.py
+Vibe/document_scanner/scanner/detect.py
+Vibe/document_scanner/scanner/neural.py
+Vibe/document_scanner/scanner/pdf_export.py
+Vibe/document_scanner/scanner/pipeline.py
+Vibe/document_scanner/static/
+Vibe/document_scanner/frontend/index.html
+Vibe/document_scanner/frontend/package.json
+Vibe/document_scanner/frontend/pnpm-lock.yaml
+Vibe/document_scanner/frontend/pnpm-workspace.yaml
+Vibe/document_scanner/frontend/tsconfig.json
+Vibe/document_scanner/frontend/vite.config.ts
+Vibe/document_scanner/frontend/src/
+Vibe/fuzzel-open/fuzzel_open.py
+Vibe/media-chooser/media-chooser.nu
+Vibe/noctalia-curtain/AGENTS.md
+Vibe/noctalia-curtain/README.md
+Vibe/noctalia-curtain/build.nu
+Vibe/noctalia-curtain/protocols/
+Vibe/noctalia-curtain/src/
+Vibe/opencode-agy-auth/.gitignore
+Vibe/opencode-agy-auth/.pre-commit-config.yaml
+Vibe/opencode-agy-auth/.release-please-config.json
+Vibe/opencode-agy-auth/.release-please-manifest.json
+Vibe/opencode-agy-auth/.github/
+Vibe/opencode-agy-auth/AGENTS.md
+Vibe/opencode-agy-auth/CHANGELOG.md
+Vibe/opencode-agy-auth/LICENSE
+Vibe/opencode-agy-auth/README.md
+Vibe/opencode-agy-auth/SECURITY.md
+Vibe/opencode-agy-auth/index.ts
+Vibe/opencode-agy-auth/package.json
+Vibe/opencode-agy-auth/package-lock.json
+Vibe/opencode-agy-auth/tsconfig.json
+Vibe/opencode-agy-auth/tsconfig.build.json
+Vibe/opencode-agy-auth/tsup.config.ts
+Vibe/opencode-agy-auth/vitest.config.ts
+Vibe/opencode-agy-auth/agy-plugin/
+Vibe/opencode-agy-auth/docs/
+Vibe/opencode-agy-auth/src/
+Vibe/opencode-agy-auth/test/
+Vibe/warp-geo/warp-geo.nu
+
 # Secret assets
 Pictures/Wallpapers/ハローセカイ_145215368.jpg
 Pictures/Wallpapers/wall_anime2_2K.png

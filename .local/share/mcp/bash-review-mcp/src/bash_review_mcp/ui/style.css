@@ -1,0 +1,110 @@
+/* Native GTK4 / Libadwaita styling for bash-review-mcp pop-up */
+
+window.review-window {
+    background-color: @window_bg_color;
+    color: @window_fg_color;
+}
+
+window.review-window.layer-shell-popup {
+    border-radius: 14px;
+    border: 1px solid alpha(@window_fg_color, 0.16);
+    box-shadow: 0 12px 32px alpha(black, 0.45);
+}
+
+.review-root {
+    padding: 20px;
+}
+
+.review-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.review-subtitle {
+    font-size: 12px;
+    opacity: 0.72;
+}
+
+.risk-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+}
+
+.risk-low {
+    background-color: alpha(#2ec27e, 0.18);
+    color: #2ec27e;
+}
+
+.risk-medium {
+    background-color: alpha(#e5a50a, 0.22);
+    color: #e5a50a;
+}
+
+.risk-high {
+    background-color: alpha(#e01b24, 0.22);
+    color: #f66151;
+}
+
+.meta-box {
+    background-color: alpha(@window_fg_color, 0.05);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.meta-label {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.meta-cwd {
+    font-family: monospace;
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.command-card {
+    background-color: alpha(@window_fg_color, 0.06);
+    border: 1px solid alpha(@window_fg_color, 0.12);
+    border-radius: 10px;
+}
+
+.command-header {
+    padding: 6px 12px;
+    border-bottom: 1px solid alpha(@window_fg_color, 0.08);
+}
+
+.command-header-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    opacity: 0.65;
+}
+
+.command-view {
+    font-family: monospace;
+    font-size: 13px;
+    background-color: transparent;
+}
+
+.command-view text {
+    background-color: transparent;
+}
+
+.feedback-entry {
+    font-size: 13px;
+    padding: 6px 10px;
+}
+
+.shortcut-hint {
+    font-size: 11px;
+    opacity: 0.6;
+}
+
+.action-button {
+    min-width: 104px;
+    padding: 8px 16px;
+    font-weight: 600;
+}

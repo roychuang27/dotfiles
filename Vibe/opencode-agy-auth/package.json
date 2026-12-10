@@ -1,0 +1,58 @@
+{
+  "name": "@anthonyhaussman/opencode-agy-auth",
+  "version": "1.5.27",
+  "author": "antigravity",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anthonyhaussman/opencode-agy-auth.git"
+  },
+  "homepage": "https://github.com/anthonyhaussman/opencode-agy-auth#readme",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "agy-plugin/",
+    "README.md"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "gemini",
+    "antigravity",
+    "agy",
+    "google-gemini",
+    "ai-coding",
+    "gemini-flash"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "smoke:node-import": "node -e \"import('./dist/index.js').then(() => console.log('ok')).catch((error) => { console.error(error); process.exit(1); })\"",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@ai-sdk/provider": "4.0.40",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ajv": "^8.20.0"
+  }
+}

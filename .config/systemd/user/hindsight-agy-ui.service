@@ -1,0 +1,17 @@
+[Unit]
+Description=Hindsight Control Plane UI (profile: agy)
+After=hindsight-agy.service
+Wants=hindsight-agy.service
+
+[Service]
+Type=simple
+Environment=PATH=/usr/local/bin:/usr/bin
+Environment=PORT=19077
+Environment=HOSTNAME=127.0.0.1
+Environment=HINDSIGHT_CP_DATAPLANE_API_URL=http://127.0.0.1:9077
+ExecStart=/home/roychuang/.local/share/hindsight-control-plane/node_modules/.bin/hindsight-control-plane --hostname 127.0.0.1 --port 19077 --api-url http://127.0.0.1:9077
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
